@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hospital AQI Monitor</title>
+  <style>
+    body { font-family: Arial; }
+    .alert { color: red; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<h1>Hospital Room AQI Monitor</h1>
+<div id="data"></div>
+
+<script>
+async function loadData() {
+  const res = await fetch("http://YOUR_SERVER_IP:5000/status");
+  const data = await res.json();
+  let html = "";
+
+  for (let room in data.rooms) {
+    let r = data.rooms[room];
+    html += `<p>Room ${room} | AQI: ${r.aqi} ${r.aqi > 100 ? "<span class='alert'>ALERT</span>" : ""}</p>`;
+  }
+
+  if (data.best_vacant_room) {
+    html += `<h3>Best Vacant Room: ${data.best_vacant_room}</h3>`;
+  } else {
+    html += `<h3>No Vacant Rooms Available</h3>`;
+  }
+
+  document.getElementById("data").innerHTML = html;
+}
+
+setInterval(loadData, 3000);
+</script>
+
+</body>
+</html>
